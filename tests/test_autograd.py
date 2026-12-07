@@ -97,3 +97,61 @@ def test_constant_multiplication_with_tensor():
     z.backward()
 
     assert np.allclose(x.grad, 5.0)    
+
+def test_mul_broadcasting_backward():
+    x = Tensor([[1.0], [2.0]], requires_grad=True)
+    y = Tensor([10.0, 20.0, 30.0], requires_grad=True)
+
+    z = x * y
+
+    assert z.shape == (2, 3)
+
+    z.backward(np.ones((2, 3)))
+
+    assert np.allclose(
+        x.grad,
+        [[60.0], [60.0]]
+    )
+
+    assert np.allclose(
+        y.grad,
+        [3.0, 3.0, 3.0]
+    )
+
+
+def test_mul_scalar_broadcasting_backward():
+    x = Tensor(2.0, requires_grad=True)
+    y = Tensor([1.0, 2.0, 3.0], requires_grad=True)
+
+    z = x * y
+
+    z.backward(np.ones(3))
+
+    assert np.allclose(x.grad, 6.0)
+    assert np.allclose(y.grad, [2.0, 2.0, 2.0])    
+
+def test_mul_broadcasting_matrix_vector_backward():
+    x = Tensor(
+        [[1.0, 2.0, 3.0],
+         [4.0, 5.0, 6.0]],
+        requires_grad=True
+    )
+
+    y = Tensor([2.0, 3.0, 4.0], requires_grad=True)
+
+    z = x * y
+
+    assert z.shape == (2, 3)
+
+    z.backward(np.ones((2, 3)))
+
+    assert np.allclose(
+        x.grad,
+        [[2.0, 3.0, 4.0],
+         [2.0, 3.0, 4.0]]
+    )
+
+    assert np.allclose(
+        y.grad,
+        [5.0, 7.0, 9.0]
+    )    
